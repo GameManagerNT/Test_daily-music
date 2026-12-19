@@ -1,88 +1,58 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- 🛡️ 第一層防禦：Content Security Policy (CSP) 限制未授權資源 -->
-  <meta http-equiv="Content-Security-Policy" content="
-    default-src 'self';
-    script-src 'self' 'unsafe-inline';
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-    font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: https://img.youtube.com https://i.ytimg.com https://via.placeholder.com;
-    connect-src 'self' https://img.youtube.com;
-    frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;
-    object-src 'none';
-    base-uri 'self';
-  ">
-  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com; frame-src 'none'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'">
+  <meta name="description" content="GameManagerNT 的選曲日記。首頁先看最新推薦，週末還能隨機回顧舊歌。">
   <title>每日一推薦</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js?v=2"></script>
 </head>
 <body>
-  <button id="theme-toggle-btn" class="top-right-btn" aria-label="切換主題模式">
-    <span id="theme-icon">☀️</span>
-  </button>
-    
-
-  <!-- 全螢幕背景 Canvas -->
-  <canvas id="snow-canvas"></canvas>
-
-  <main class="container">
-    <header>
-      <h1 id="main-title">🎵 每日一推薦 🎵</h1>
-    </header>
-
-    <!-- 當天推薦區塊 -->
-    <section class="today-card">
-      <h2 id="today-title">載入中...</h2>
-      <p id="today-artist" class="artist"></p>
-      
-      <!-- 純圖片封面區塊 -->
-      <div class="cover-wrapper">
-        <a id="today-cover-link" href="#" target="_blank" rel="noopener noreferrer">
-          <img id="today-cover" src="https://via.placeholder.com/400x225?text=Loading..." alt="歌曲封面">
-        </a>
-      </div>
-      <span id="today-date" class="date-badge">YYYY-MM-DD</span>
-    </section>
-
-    <!-- 歷史清單區塊 -->
-    <section class="history-section">
-      <div class="history-header">
-        <h3>📜 往期推薦歷史</h3>
-        <div class="search-box">
-          <input type="text" id="search-input" placeholder="搜尋歌名或歌手..." aria-label="搜尋歌名或歌手" />
+  <div id="falling" aria-hidden="true"></div>
+  <header>
+    <h1 id="main-title">🎵 每日一推薦 🎵</h1>
+    <button id="theme" aria-label="切換深淺色"></button>
+  </header>
+  <main>
+    <div id="message" role="status">正在載入歌單…</div>
+    <noscript>請開啟 JavaScript 以顯示歌單。</noscript>
+    <section class="feature" aria-labelledby="title" hidden>
+      <div id="media"></div>
+      <div class="details">
+        <div class="eyebrow"><span id="label"></span><time id="date"></time></div>
+        <div aria-live="polite">
+          <h2 id="title"></h2>
+          <p id="artist"></p>
+        </div>
+        <div class="actions">
+          <button id="shuffle" hidden>⇄　隨機回顧</button>
+          <button id="back" hidden>回到最新</button>
+          <a id="external" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a>
         </div>
       </div>
-
-      <ul id="history-list">
-        <!-- 動態渲染歷史紀錄 -->
-      </ul>
-
-      <!-- 分頁按鈕區塊 -->
-      <div class="pagination">
-        <button id="prev-btn" onclick="changePage(-1)" disabled>← 上一頁</button>
-        <span id="page-info">第 1 頁</span>
-        <button id="next-btn" onclick="changePage(1)" disabled>下一頁 →</button>
+    </section>
+    <section id="archive" aria-labelledby="archive-title" hidden>
+      <div class="toolbar">
+        <h2 id="archive-title">推薦歌單 <small id="count"></small></h2>
+        <label>
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" placeholder="搜尋歌名或歌手" aria-label="搜尋歌名或歌手">
+        </label>
       </div>
+      <ul></ul>
+      <nav aria-label="歌單分頁">
+        <button id="prev" aria-label="上一頁">←</button>
+        <span id="pages" role="status"></span>
+        <button id="next" aria-label="下一頁">→</button>
+      </nav>
     </section>
   </main>
-
-  <!-- 頁尾製作人資訊 -->
-  <footer class="footer-credits">
-    Designed & Developed by <strong>GameManagerNT</strong> © 2026
-    <span class="footer-divider">|</span>
-  <a href="https://github.com/GameManagerNT/Test_daily-music" 
-    target="_blank"
-    rel="noopener noreferrer"
-    class="github-link"
-    aria-label="前往 GitHub 專案頁面">
-    📦 GitHub
-    </a>
+  <footer>
+    <span>© GameManagerNT　<a href="https://github.com/GameManagerNT/Test_daily-music" target="_blank" rel="noopener">GitHub ↗</a></span>
+    <span id="source"></span>
   </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>
