@@ -2,7 +2,7 @@
 
 [開啟網站](https://gamemanagernt.github.io/Test_daily-music/) · [v2.0.0 更新紀錄](CHANGELOG.md)
 
-此專案為個人練習用之網站，分享我喜歡的音樂。首頁先顯示最新推薦，也可以搜尋歌名或歌手，選一首歌到 YouTube 聆聽。
+此專案為個人練習用之網站，可分享喜歡的音樂。首頁先顯示最新推薦，也可以搜尋歌名或歌手，選一首歌到 YouTube 聆聽。
 
 <img width="1640" height="1158" alt="image" src="https://github.com/user-attachments/assets/2a740e32-7463-481a-8659-708681986d26" />
 
